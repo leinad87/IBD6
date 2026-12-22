@@ -1,0 +1,23 @@
+Statement,Header,Nombre del campo,Valor del campo
+Statement,Data,BrokerName,Interactive Brokers Ireland Limited
+Statement,Data,Title,Extracto de actividad
+Statement,Data,Period,"Enero 1, 2025 - Diciembre 31, 2025"
+Información sobre la cuenta,Header,Nombre del campo,Valor del campo
+Información sobre la cuenta,Data,Nombre,Lucía Muñoz Peña
+Información sobre la cuenta,Data,Divisa base,EUR
+Posiciones abiertas,Header,DataDiscriminator,Categoría de activo,Divisa,Símbolo,Cantidad,Mult.,Precio de coste,Base de coste,Precio de cierre,Valor,PyG no realizadas,Código
+Posiciones abiertas,Data,Summary,Acciones,EUR,SAP,20,1,120,2400,200.5,4010,1610,
+Posiciones abiertas,Data,Summary,Acciones,EUR,VUSA,"1,000",1,60,60000,90.25,90250,30250,
+Posiciones abiertas,Total,,Acciones,EUR,,,,,62400,,94260,31860,
+Posiciones abiertas,Data,Summary,Acciones,USD,BRK B,10.5,1,300,3150,500,5250,2100,
+Posiciones abiertas,Data,Lot,Acciones,USD,BRK B,10.5,1,300,3150,500,5250,2100,
+Posiciones abiertas,Data,Summary,Acciones,USD,TSLA,-5,1,200,-1000,400,-2000,-1000,
+Posiciones abiertas,Total,,Acciones,USD,,,,,2150,,3250,1100,
+Posiciones abiertas,Total,,Acciones,EUR,,,,,1720,,2600,880,
+Posiciones abiertas,Header,DataDiscriminator,Categoría de activo,Divisa,Símbolo,Cantidad,Mult.,Precio de coste,Base de coste,Precio de cierre,Valor,PyG no realizadas,Código
+Posiciones abiertas,Data,Summary,Opciones sobre acciones e índices,USD,AAPL 16JAN26 200 C,1,100,5,500,7,700,200,
+Información de instrumento financiero,Header,Categoría de activo,Símbolo,Descripción,Conid,Id. de seguridad,Subyacente,Merc. de cotización,Multiplicador,Tipo,Código
+Información de instrumento financiero,Data,Acciones,SAP,SAP SE,14204,DE0007164600,SAP,IBIS,1,COMMON,
+Información de instrumento financiero,Data,Acciones,VUSA,VANGUARD S&P 500 UCITS ETF,1,IE00B3XXRP09,VUSA,AEB,1,ETF,
+Información de instrumento financiero,Data,Acciones,"BRK B, BRKB",BERKSHIRE HATHAWAY INC-CL B,2,US0846707026,BRK B,NYSE,1,COMMON,
+Información de instrumento financiero,Data,Acciones,TSLA,TESLA INC,3,US88160R1014,TSLA,NASDAQ,1,COMMON,

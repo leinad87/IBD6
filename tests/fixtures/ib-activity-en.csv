@@ -1,0 +1,23 @@
+Statement,Header,Field Name,Field Value
+Statement,Data,BrokerName,Interactive Brokers Ireland Limited
+Statement,Data,Title,Extracto de actividad
+Statement,Data,Period,"January 1, 2025 - December 31, 2025"
+Account Information,Header,Field Name,Field Value
+Account Information,Data,Name,Lucía Muñoz Peña
+Account Information,Data,Base Currency,EUR
+Open Positions,Header,DataDiscriminator,Asset Category,Currency,Symbol,Quantity,Mult.,Precio de coste,Base de coste,Close Price,Value,PyG no realizadas,Código
+Open Positions,Data,Summary,Stocks,EUR,SAP,20,1,120,2400,200.5,4010,1610,
+Open Positions,Data,Summary,Stocks,EUR,VUSA,"1,000",1,60,60000,90.25,90250,30250,
+Open Positions,Total,,Stocks,EUR,,,,,62400,,94260,31860,
+Open Positions,Data,Summary,Stocks,USD,BRK B,10.5,1,300,3150,500,5250,2100,
+Open Positions,Data,Lot,Stocks,USD,BRK B,10.5,1,300,3150,500,5250,2100,
+Open Positions,Data,Summary,Stocks,USD,TSLA,-5,1,200,-1000,400,-2000,-1000,
+Open Positions,Total,,Stocks,USD,,,,,2150,,3250,1100,
+Open Positions,Total,,Stocks,EUR,,,,,1720,,2600,880,
+Open Positions,Header,DataDiscriminator,Asset Category,Currency,Symbol,Quantity,Mult.,Precio de coste,Base de coste,Close Price,Value,PyG no realizadas,Código
+Open Positions,Data,Summary,Equity and Index Options,USD,AAPL 16JAN26 200 C,1,100,5,500,7,700,200,
+Financial Instrument Information,Header,Asset Category,Symbol,Description,Conid,Security ID,Subyacente,Merc. de cotización,Multiplier,Type,Código
+Financial Instrument Information,Data,Stocks,SAP,SAP SE,14204,DE0007164600,SAP,IBIS,1,COMMON,
+Financial Instrument Information,Data,Stocks,VUSA,VANGUARD S&P 500 UCITS ETF,1,IE00B3XXRP09,VUSA,AEB,1,ETF,
+Financial Instrument Information,Data,Stocks,"BRK B, BRKB",BERKSHIRE HATHAWAY INC-CL B,2,US0846707026,BRK B,NYSE,1,COMMON,
+Financial Instrument Information,Data,Stocks,TSLA,TESLA INC,3,US88160R1014,TSLA,NASDAQ,1,COMMON,

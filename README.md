@@ -1,13 +1,48 @@
-# IBD6
+# IBD6 · Generador del modelo 720
+
 [![Netlify Status](https://api.netlify.com/api/v1/badges/cecc4a0c-3dcb-4fa3-abdd-77dc6a965016/deploy-status)](https://app.netlify.com/sites/ibd6/deploys)
-Esta aplicación carga un extracto de una consulta FlexQuery de Interactive Brokers y genera un fichero `.aforixm` con el contenido para el informe D6 de España.
 
-Puedes usar el software aquí: https://ibd6.netlify.app/
+Genera el fichero del modelo 720 (bienes en el extranjero) a partir de los extractos de tus brokers: https://ibd6.netlify.app/
 
-AVISO:
-Este software puede tener errores, úselo bajo su responsabilidad.
+Funciona entero en el navegador. Los extractos no se envían a ningún servidor.
 
+> Este software puede tener errores. Revisa el fichero antes de presentarlo y úsalo bajo tu responsabilidad.
 
-## Modelo 720
-- [Normativa modelo 720](https://www.agenciatributaria.es/static_files/Sede/Disenyo_registro/DR_Resto_Mod/archivos/modelo_720.pdf)
-- [Envío de documentación](https://www.agenciatributaria.gob.es/AEAT.sede/procedimientoini/GI34.shtml)
+## Extractos admitidos
+
+- **Interactive Brokers**: extracto de actividad en CSV, en español o inglés.
+- **Interactive Brokers Flex Query**: posiciones abiertas en CSV. Con nivel «Lot» incluye las fechas de compra.
+- **DEGIRO**: cartera en CSV.
+- **Plantilla CSV**: para cualquier otro broker.
+
+Solo se generan valores y fondos (claves V e I). El efectivo, los seguros y los inmuebles quedan fuera.
+
+## Desarrollo
+
+Necesita Node 22.17 o posterior. Usa SvelteKit con adaptador estático, TypeScript, Tailwind y Vitest.
+
+```bash
+npm install
+npm run dev
+npm test
+npm run check
+npm run build
+```
+
+## Cómo está organizado
+
+```
+extracto CSV → brokers/ → BrokerStatement → modelo720/ → fichero .720
+                         (formato intermedio)
+```
+
+| Carpeta | Contenido |
+| --- | --- |
+| `src/lib/core` | Formato intermedio (`types.ts`), números, ISIN y NIF |
+| `src/lib/brokers` | Un lector por formato. No saben nada del 720 |
+| `src/lib/modelo720` | Diseño de registro, validación y generación. No sabe nada de brokers |
+| `src/lib/components`, `src/routes` | Interfaz |
+| `tests` | Tests y extractos de ejemplo inventados |
+
+- [Cómo se construye el fichero](docs/formato-720.md)
+- [Cómo añadir un broker](docs/anadir-un-broker.md)

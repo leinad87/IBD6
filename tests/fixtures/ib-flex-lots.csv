@@ -1,0 +1,5 @@
+"ClientName","CurrencyPrimary","FXRateToBase","AssetClass","SubCategory","Description","ISIN","ReportDate","Quantity","PositionValue","OpenDateTime","LevelOfDetail"
+"Lucía Muñoz Peña","USD","0.8","STK","COMMON","APPLE INC","US0378331005","20251231","15","3750","","SUMMARY"
+"Lucía Muñoz Peña","USD","0.8","STK","COMMON","APPLE INC","US0378331005","20251231","10","2500","20230315;093000","LOT"
+"Lucía Muñoz Peña","USD","0.8","STK","COMMON","APPLE INC","US0378331005","20251231","5","1250","20240610;153000","LOT"
+"Lucía Muñoz Peña","EUR","1","STK","ETF","VANGUARD S&P 500 UCITS ETF","IE00B3XXRP09","20251231","100","9025","20220103;100000","LOT"

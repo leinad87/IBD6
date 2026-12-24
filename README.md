@@ -15,6 +15,8 @@ Funciona entero en el navegador. Los extractos no se envían a ningún servidor.
 - **DEGIRO**: cartera en CSV.
 - **Plantilla CSV**: para cualquier otro broker.
 
+Si cargas además el `.720` del año anterior, marca lo ya declarado, encuentra lo extinguido y comprueba si has subido más de 20.000 €.
+
 Solo se generan valores y fondos (claves V e I). El efectivo, los seguros y los inmuebles quedan fuera.
 
 ## Desarrollo

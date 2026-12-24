@@ -1,33 +1,31 @@
 <script lang="ts">
 	import type { Position } from '#lib/core/types.ts';
-	import { splitPosition, type DeclaredAsset, type Source } from '#lib/modelo720/declaration.ts';
+	import { splitPosition, type DeclaredAsset } from '#lib/modelo720/declaration.ts';
 	import type { Issue } from '#lib/modelo720/validate.ts';
 	import CountrySelect from './CountrySelect.svelte';
 	import { formatEur, formatNumber } from './format.ts';
 
 	interface Props {
-		sources: Source[];
+		/** Listas editables. El `id` de cada fila es `lista:índice`, igual que en `assemble`. */
+		lists: { id: string; positions: Position[] }[];
+		/** Las posiciones que no estén aquí no se muestran. */
 		assets: DeclaredAsset[];
 		issues: Issue[];
 	}
-	let { sources = $bindable(), assets, issues }: Props = $props();
+	let { lists, assets, issues }: Props = $props();
 
 	let openId = $state<string>();
 	let splitQuantity = $state<number | null>(null);
 	let splitError = $state('');
 
 	const rows = $derived(
-		sources.flatMap((source) =>
-			source.statement.positions.map((position, index) => {
-				const id = `${source.id}:${index}`;
-				return {
-					id,
-					index,
-					position,
-					list: source.statement.positions,
-					asset: assets.find((a) => a.id === id),
-					errors: issues.filter((i) => i.assetId === id && i.level === 'error')
-				};
+		lists.flatMap((list) =>
+			list.positions.flatMap((position, index) => {
+				const id = `${list.id}:${index}`;
+				const asset = assets.find((a) => a.id === id);
+				if (!asset) return [];
+				const errors = issues.filter((i) => i.assetId === id && i.level === 'error');
+				return [{ id, index, position, list: list.positions, asset, errors }];
 			})
 		)
 	);
@@ -83,7 +81,7 @@
 					</td>
 					<td class="px-2 py-2 text-right tabular-nums">{formatNumber(position.quantity)}</td>
 					<td class="px-2 py-2 text-right tabular-nums">
-						{asset?.valueEur == null ? 'Falta cambio' : formatEur(asset.valueEur)}
+						{#if asset.valueEur === null}Falta cambio{:else if Number.isFinite(position.value)}{formatEur(asset.valueEur)}{:else}Sin valor{/if}
 						{#if position.currency !== 'EUR'}
 							<span class="block text-xs text-stone-600">{formatNumber(position.value)} {position.currency}</span>
 						{/if}
@@ -100,7 +98,7 @@
 						<select
 							class="input-sm"
 							aria-label="Origen de {position.description}"
-							bind:value={() => position.origin ?? 'A', (v) => (position.origin = v)}
+							bind:value={() => asset.origin ?? 'A', (v) => (position.origin = v)}
 						>
 							<option value="A">Nuevo</option>
 							<option value="M">Ya declarado</option>
@@ -113,13 +111,13 @@
 						</button>
 					</td>
 				</tr>
-				{#if position.origin === 'C' || openId === id || errors.length}
+				{#if asset.origin === 'C' || openId === id || errors.length}
 					<tr class={errors.length ? 'bg-red-50' : 'bg-stone-50'}>
 						<td colspan="7" class="px-4 pt-1 pb-4">
 							{#each errors as issue (issue.message)}
 								<p class="text-red-800">{issue.message}</p>
 							{/each}
-							{#if position.origin === 'C'}
+							{#if asset.origin === 'C'}
 								<label class="mt-2 inline-block text-stone-700">
 									Fecha de extinción
 									<input
@@ -128,7 +126,14 @@
 										bind:value={() => position.extinctionDate ?? '', (v) => (position.extinctionDate = v || undefined)}
 									/>
 								</label>
-								<p class="hint">El valor debe ser el del día en que dejaste de ser titular.</p>
+								<label class="mt-2 ml-4 inline-block text-stone-700">
+									Valor ese día ({position.currency})
+									<input class="input-sm ml-2 w-32 tabular-nums" type="number" min="0" step="any" bind:value={position.value} />
+								</label>
+								<p class="hint">
+									Pon el valor de todos los títulos el día en que dejaste de ser titular.
+									{#if 'declaredValue' in position}En el 720 anterior declaraste {formatEur(position.declaredValue as number)}.{/if}
+								</p>
 							{/if}
 							{#if openId === id}
 								<div class="mt-3 grid grid-cols-6 gap-3">

@@ -7,7 +7,8 @@
 	import FileDrop from '#lib/components/FileDrop.svelte';
 	import { download, formatEur } from '#lib/components/format.ts';
 	import { build720File } from '#lib/modelo720/build.ts';
-	import { assemble, type Declarant, type Rates, type Source } from '#lib/modelo720/declaration.ts';
+	import { assemble, PREVIOUS_ID, type Declarant, type Rates, type Source } from '#lib/modelo720/declaration.ts';
+	import { compare, is720File, parsePrevious, validatePrevious, type PreviousDeclaration } from '#lib/modelo720/previous.ts';
 	import { DECLARATION_THRESHOLD, totalEur, validate, type Issue } from '#lib/modelo720/validate.ts';
 
 	interface LoadedFile extends Source {
@@ -29,14 +30,31 @@
 	let sources = $state<LoadedFile[]>([]);
 	let rates = $state<Rates>({});
 	let loadErrors = $state<string[]>([]);
+	let previous = $state<PreviousDeclaration & { filename: string }>();
+	let onlyExtinguished = $state(false);
 
-	const declaration = $derived(assemble(declarant, sources, rates));
-	const issues = $derived(validate(declaration));
+	/** Todo lo que se muestra en la tabla. */
+	const full = $derived(assemble(declarant, sources, rates, previous));
+	const comparison = $derived(previous && compare(previous, full.assets));
+	/** Lo que va al fichero. */
+	const declaration = $derived(
+		onlyExtinguished && comparison?.duty === 'extinguished'
+			? { ...full, assets: full.assets.filter((a) => a.origin === 'C') }
+			: full
+	);
+	const issues = $derived([
+		...validate(declaration),
+		...(previous ? validatePrevious(previous, declarant, declaration.assets) : [])
+	]);
+	const lists = $derived([
+		...sources.map((s) => ({ id: s.id, positions: s.statement.positions })),
+		...(previous ? [{ id: PREVIOUS_ID, positions: previous.holdings }] : [])
+	]);
 	const errors = $derived(group(issues.filter((i) => i.level === 'error')));
 	const warnings = $derived(group(issues.filter((i) => i.level === 'warning')));
-	const total = $derived(totalEur(declaration.assets.filter((a) => a.origin !== 'C')));
+	const total = $derived(totalEur(full.assets.filter((a) => a.origin !== 'C')));
 	const currencies = $derived(
-		[...new Set(declaration.assets.map((a) => a.currency))].filter((c) => c && c !== 'EUR').sort()
+		[...new Set(full.assets.map((a) => a.currency))].filter((c) => c && c !== 'EUR').sort()
 	);
 
 	/** Junta el mismo aviso de varios valores en una sola línea. */
@@ -58,6 +76,10 @@
 		for (const file of files) {
 			try {
 				const text = decodeFile(await file.arrayBuffer());
+				if (is720File(text)) {
+					loadPrevious(file.name, text);
+					continue;
+				}
 				if (sources.some((s) => s.text === text)) throw new Error('Este extracto ya está cargado.');
 				const statement = parseStatement(text);
 
@@ -86,6 +108,16 @@
 		}
 	}
 
+	function loadPrevious(filename: string, text: string) {
+		const loaded = parsePrevious(text);
+		previous = { ...loaded, filename };
+		declarant.nif ||= loaded.nif;
+		// El nombre del 720 ya va con los apellidos delante; el del extracto, normalmente no.
+		if (!declarant.name || sources.some((s) => s.statement.holder === declarant.name)) declarant.name = loaded.name;
+		// La versión antigua de esta web ponía siempre 666666666.
+		if (!declarant.phone && /^[1-9]\d{8}$/.test(loaded.phone) && loaded.phone !== '666666666') declarant.phone = loaded.phone;
+	}
+
 	function removeSource(id: string) {
 		sources = sources.filter((s) => s.id !== id);
 		const used = new Set(sources.flatMap((s) => s.statement.positions.map((p) => p.currency)));
@@ -97,7 +129,9 @@
 	}
 
 	function exportCsv() {
-		const positions = sources.flatMap((s) => s.statement.positions);
+		const positions = lists.flatMap((list) =>
+			list.positions.filter((_, index) => full.assets.some((a) => a.id === `${list.id}:${index}`))
+		);
 		download(`cartera-720-${declarant.year}.csv`, toGenericCsv(positions, rates), 'text/csv');
 	}
 </script>
@@ -158,7 +192,48 @@
 			{/each}
 		</section>
 
-		{#if sources.length}
+		<section aria-labelledby="h-previous">
+			<h2 id="h-previous" class="mb-1 text-lg font-semibold">720 anterior</h2>
+			{#if previous}
+				<div class="card mt-3">
+					<div class="flex flex-wrap items-start justify-between gap-3">
+						<div class="min-w-0">
+							<p class="font-medium">Ejercicio {previous.year}: {formatEur(previous.total)} en valores y fondos</p>
+							<p class="text-sm break-all text-stone-600">{previous.filename}</p>
+						</div>
+						<button type="button" class="link text-sm" onclick={() => (previous = undefined)}>Quitar</button>
+					</div>
+					<ul class="mt-3 list-disc space-y-1 pl-5 text-sm text-stone-600">
+						{#if comparison?.extinguished}
+							<li>
+								{sources.length
+									? 'Lo que no aparece en tus extractos se marca como extinguido. Comprueba que has cargado todos tus brokers.'
+									: 'Aún no has cargado extractos, así que todo aparece como extinguido.'}
+							</li>
+						{/if}
+						{#each previous.notices as notice (notice)}<li>{notice}</li>{/each}
+					</ul>
+				</div>
+			{:else}
+				<p class="max-w-2xl text-sm text-stone-600">
+					Si ya presentaste el 720, carga el último fichero .720. Sirve para marcar lo ya declarado, encontrar lo que has
+					vendido y saber si tienes que volver a presentarlo.
+				</p>
+				<label class="btn mt-3 cursor-pointer focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-accent relative">
+					Cargar 720 anterior
+					<input
+						type="file"
+						class="sr-only"
+						onchange={(e) => {
+							load([...(e.currentTarget.files ?? [])]);
+							e.currentTarget.value = '';
+						}}
+					/>
+				</label>
+			{/if}
+		</section>
+
+		{#if full.assets.length}
 			{#if currencies.length}
 				<section aria-labelledby="h-rates">
 					<h2 id="h-rates" class="text-lg font-semibold">Tipos de cambio</h2>
@@ -181,7 +256,7 @@
 					<h2 id="h-assets" class="text-lg font-semibold">Valores</h2>
 					<button type="button" class="link text-sm" onclick={exportCsv}>Exportar a CSV</button>
 				</div>
-				<AssetTable bind:sources {issues} assets={declaration.assets} />
+				<AssetTable {lists} {issues} assets={full.assets} />
 			</section>
 		{/if}
 
@@ -194,7 +269,35 @@
 	<aside class="card xl:sticky xl:top-6" aria-labelledby="h-summary">
 		<h2 id="h-summary" class="text-sm font-medium text-stone-600">Total a 31 de diciembre de {declarant.year}</h2>
 		<p class="mt-1 text-2xl font-semibold tabular-nums">{formatEur(total)}</p>
-		{#if sources.length}
+		{#if previous && comparison}
+			<div class="mt-3 border-t border-stone-200 pt-3 text-sm">
+				{#if comparison.duty === 'incomplete'}
+					<p>Faltan importes para compararlo con el 720 de {previous.year}.</p>
+				{:else}
+					<p class="text-stone-600">
+						{comparison.increase < 0 ? 'Baja' : 'Sube'}
+						<span class="font-medium tabular-nums">{formatEur(Math.abs(comparison.increase))}</span>
+						respecto al 720 de {previous.year}.
+					</p>
+					<p class="mt-2 font-medium">
+						{#if comparison.duty === 'all'}
+							Sube más de 20.000 €: tienes que declarar todos los valores.
+						{:else if comparison.duty === 'extinguished'}
+							Solo es obligatorio declarar lo extinguido ({comparison.extinguished}).
+						{:else}
+							No tienes que volver a presentarlo por estos valores.
+						{/if}
+					</p>
+					{#if comparison.duty === 'extinguished'}
+						<label class="mt-2 flex items-start gap-2">
+							<input type="checkbox" class="mt-0.5 size-4 accent-accent" bind:checked={onlyExtinguished} />
+							Incluir en el fichero solo lo extinguido
+						</label>
+					{/if}
+				{/if}
+				<a class="link mt-2 inline-block" href="/ayuda#anterior">Cómo se calcula</a>
+			</div>
+		{:else if sources.length}
 			<p class="mt-1 text-sm text-stone-600">
 				{total > DECLARATION_THRESHOLD ? 'Supera' : 'No supera'} los 50.000 € a partir de los que hay que declarar valores,
 				fondos y seguros en conjunto. <a class="link" href="/ayuda#obligacion">Más detalles</a>

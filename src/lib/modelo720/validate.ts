@@ -60,7 +60,9 @@ export function validate({ declarant, assets }: Declaration): Issue[] {
 		}
 		if (asset.kind !== 'fund' && !isCountry(asset.custodyCountry)) assetError('Falta el país del broker.');
 		if (asset.valueEur === null) assetError(`Falta el tipo de cambio de ${asset.currency || 'la divisa'}.`);
-		else if (!isFinite(asset.valueEur) || asset.valueEur < 0) assetError('El valor no es correcto.');
+		else if (!Number.isFinite(asset.value) || !isFinite(asset.valueEur) || asset.valueEur < 0) {
+			assetError(origin === 'C' ? 'Falta el valor del día de la extinción.' : 'El valor no es correcto.');
+		}
 		if (!(asset.quantity > 0) || !isFinite(asset.quantity)) assetError('El número de títulos no es correcto.');
 		else if (toCents(asset.quantity) === 0) assetWarn('El número de títulos se redondea a 0,00.');
 

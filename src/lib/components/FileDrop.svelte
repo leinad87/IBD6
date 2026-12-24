@@ -32,7 +32,7 @@
 >
 	<span class="block font-medium">Arrastra aquí los extractos o <span class="link">elige los ficheros</span></span>
 	<span class="mt-1 block text-sm text-stone-600">Puedes combinar varios brokers. El formato se reconoce solo.</span>
-	<input type="file" accept=".csv,text/csv" multiple class="sr-only" onchange={choose} />
+	<input type="file" accept=".csv,.720,text/csv" multiple class="sr-only" onchange={choose} />
 </label>
 
 <ul class="mt-4 grid gap-x-8 gap-y-2 text-sm sm:grid-cols-2">

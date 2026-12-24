@@ -39,3 +39,16 @@ Texto de longitud fija con 500 posiciones por registro:
 La valoración 2 va a cero: solo se usa en cuentas e inmuebles. El domicilio de la entidad, salvo el país, va en blanco porque no está en los extractos.
 
 El total del tipo 1 suma los importes ya redondeados, para que cuadre con el detalle.
+
+## Comparación con el 720 anterior
+
+[`previous.ts`](../src/lib/modelo720/previous.ts) lee un `.720` con la misma tabla de posiciones y lo compara con los extractos:
+
+- **Mismo valor:** mismo ISIN. Si a uno le falta, mismo nombre normalizado y cortado a 41 posiciones.
+- **Origen:** `M` si estaba, salvo que la fecha de compra sea posterior al ejercicio de esa declaración. `A` si no estaba. `C` si estaba y ya no aparece.
+- **Referencia de los 20.000 €:** suma de la valoración 1 de los registros V e I que no sean `C`.
+- **Obligación:** todo si sube más de 20.000 € y el total supera 50.000 €. Si no, solo los `C`. Fuente: [RD 1065/2007, art. 42 ter](https://www.boe.es/buscar/act.php?id=BOE-A-2007-15984), apartados 4.c y 5.
+
+El origen se deduce en `assemble` solo si la posición no trae uno, así que siempre manda lo que elija el usuario.
+
+La orden no dice qué clave usar al comprar más títulos de un valor ya declarado. Se usa `A` porque es un registro nuevo, con otra fecha de adquisición. Tampoco trata la venta parcial: se mantiene `M` con los títulos que quedan.

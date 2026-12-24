@@ -29,6 +29,7 @@ export interface Position {
 	currency: string;
 	/** AAAA-MM-DD */
 	acquisitionDate?: string;
+	/** Sin rellenar, se deduce comparando con el 720 anterior (`modelo720/previous.ts`). */
 	origin?: Origin;
 	/** AAAA-MM-DD, solo con origin = 'C' */
 	extinctionDate?: string;

@@ -60,6 +60,35 @@
 		<li><strong>Extinguido:</strong> lo declaraste y ya no lo tienes. Indica la fecha y el valor de ese día.</li>
 	</ul>
 
+	<h2 id="anterior">Si ya presentaste el 720</h2>
+	<p>
+		Carga el último fichero .720 en el que declaraste tu cartera. La herramienta lo compara con tus extractos y marca el
+		origen de cada valor.
+	</p>
+	<ul>
+		<li>
+			<strong>Sube más de 20.000 €:</strong> se compara el valor conjunto de valores y fondos con el de esa declaración.
+			Si lo supera, y el total pasa de 50.000 €, hay que declararlo todo. Si tienes seguros en el extranjero, súmalos tú.
+		</li>
+		<li>
+			<strong>No sube tanto:</strong> solo es obligatorio declarar lo extinguido. Puedes generar un fichero solo con esos
+			valores.
+		</li>
+	</ul>
+	<p>
+		Un valor aparece como extinguido si estaba en el 720 y no está en ningún extracto. Pon la fecha y el valor de ese día,
+		que no son los del 720 anterior. Quítalo si ya lo declaraste como extinguido en otro año. Vender solo una parte no lo
+		extingue.
+	</p>
+	<p>
+		Si compraste más títulos después de esa declaración, separa la compra desde Editar y ponle su fecha: pasa a ser un
+		registro nuevo.
+	</p>
+	<p>
+		La norma es el
+		<a class="link" href="https://www.boe.es/buscar/act.php?id=BOE-A-2007-15984#a42ter">artículo 42 ter del Real Decreto 1065/2007</a>.
+	</p>
+
 	<h2 id="presentar">Presentar el fichero</h2>
 	<ol>
 		<li>

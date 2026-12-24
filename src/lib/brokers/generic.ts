@@ -42,8 +42,8 @@ export const generic: BrokerParser = {
 			const row = toRecord(names, cells);
 			const kind = (Object.keys(KIND_NAMES) as AssetKind[]).find((k) => KIND_NAMES[k] === row.tipo.toLowerCase());
 			if (!kind) throw new Error(`Línea ${i + 2}: el tipo debe ser accion, fondo o bono (pone «${row.tipo}»).`);
-			const origin = (row.origen || 'A').toUpperCase();
-			if (!['A', 'M', 'C'].includes(origin)) throw new Error(`Línea ${i + 2}: el origen debe ser A, M o C.`);
+			const origin = row.origen?.toUpperCase() || undefined;
+			if (origin && !['A', 'M', 'C'].includes(origin)) throw new Error(`Línea ${i + 2}: el origen debe ser A, M o C.`);
 
 			const currency = row.divisa.toUpperCase();
 			const rate = parseNumber(row.cambio_eur, ',');
@@ -57,7 +57,7 @@ export const generic: BrokerParser = {
 				value: parseNumber(row.valor, ','),
 				currency,
 				acquisitionDate: parseDate(row.fecha_adquisicion),
-				origin: origin as Origin,
+				origin: origin as Origin | undefined,
 				extinctionDate: parseDate(row.fecha_extincion),
 				issuerCountry: row.pais_emisor?.toUpperCase() || undefined
 			};
@@ -72,7 +72,7 @@ export function toGenericCsv(positions: readonly Position[], unitsPerEur: Record
 	const data = positions.map((p) => [
 		p.isin, p.description, KIND_NAMES[p.kind], number(p.quantity), number(p.value), p.currency,
 		p.currency === 'EUR' ? '1' : number(unitsPerEur[p.currency]),
-		p.acquisitionDate ?? '', p.origin ?? 'A', p.extinctionDate ?? '', p.issuerCountry ?? ''
+		p.acquisitionDate ?? '', p.origin ?? '', p.extinctionDate ?? '', p.issuerCountry ?? ''
 	]);
 	return '\uFEFF' + Papa.unparse({ fields: [...GENERIC_COLUMNS], data }, { delimiter: ';' });
 }

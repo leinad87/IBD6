@@ -1,4 +1,4 @@
-import type { AssetKind, BrokerStatement, Position } from '#lib/core/types.ts';
+import type { Activity, AssetKind, BrokerStatement, CashFlow, Position } from '#lib/core/types.ts';
 import { parseNumber } from '#lib/core/numbers.ts';
 import { firstLine, pick, readRows, skippedNotice, toRecord, type Row } from './csv.ts';
 import type { BrokerParser } from './types.ts';
@@ -13,7 +13,12 @@ const SECTION = {
 	statement: ['Statement'],
 	account: ['Información sobre la cuenta', 'Account Information'],
 	positions: ['Posiciones abiertas', 'Open Positions'],
-	instruments: ['Información de instrumento financiero', 'Financial Instrument Information']
+	instruments: ['Información de instrumento financiero', 'Financial Instrument Information'],
+	trades: ['Operaciones', 'Trades'],
+	dividends: ['Dividendos', 'Dividends'],
+	withholding: ['Retención de impuestos', 'Withholding Tax'],
+	nav: ['Valor liquidativo', 'Net Asset Value'],
+	navChange: ['Cambio en NAV', 'Cambio en el NAV', 'Cambio en el valor liquidativo', 'Change in NAV']
 } as const;
 
 const COLUMN = {
@@ -26,7 +31,13 @@ const COLUMN = {
 	type: ['Tipo', 'Type'],
 	currency: ['Divisa', 'Currency'],
 	quantity: ['Cantidad', 'Quantity'],
-	value: ['Valor', 'Value']
+	value: ['Valor', 'Value'],
+	cost: ['Base de coste', 'Cost Basis'],
+	date: ['Fecha', 'Date'],
+	dateTime: ['Fecha/Hora', 'Date/Time'],
+	amount: ['Cantidad', 'Importe', 'Amount'],
+	commission: ['Tarifa/com.', 'Comm/Fee'],
+	realized: ['PyG realizadas', 'Realized P/L']
 } as const;
 
 const MONTHS = ['ene|jan', 'feb', 'mar', 'abr|apr', 'may', 'jun', 'jul', 'ago|aug', 'sep', 'oct', 'nov', 'dic|dec'].map(
@@ -77,6 +88,66 @@ function kindOf(category: string, type: string): AssetKind | undefined {
 		return /\b(ETF|FUND)\b/i.test(type) ? 'fund' : 'stock';
 	}
 	return undefined; // opciones, futuros, CFD, divisas...
+}
+
+const isDate = (text: string) => /^\d{4}-\d{2}-\d{2}/.test(text);
+const optionalNumber = (text: string) => {
+	const n = parseNumber(text, '.');
+	return isNaN(n) ? undefined : n;
+};
+
+function readActivity(rows: (names: readonly string[]) => Row[], baseCurrency: string): Activity {
+	// Las líneas de total llevan "Total" en la divisa y no tienen fecha.
+	const cashFlows = (type: CashFlow['type'], names: readonly string[]): CashFlow[] =>
+		rows(names)
+			.filter((row) => isDate(pick(row, COLUMN.date)))
+			.map((row) => {
+				// "AAPL(US0378331005) Cash Dividend USD 0.24 per Share"
+				const text = pick(row, COLUMN.description);
+				const [, symbol, isin] = text.match(/^([^(]+?)\s*\(([A-Z]{2}[A-Z0-9]{9}\d)\)/) ?? [];
+				return {
+					type,
+					date: pick(row, COLUMN.date).slice(0, 10),
+					isin: isin ?? '',
+					description: symbol ?? text,
+					amount: optionalNumber(pick(row, COLUMN.amount)) ?? 0,
+					currency: pick(row, COLUMN.currency)
+				};
+			});
+
+	const trades = rows(SECTION.trades)
+		.filter((row) => /^(order|orden)$/i.test(row.DataDiscriminator ?? ''))
+		// Los cambios de divisa usan otras columnas y no son compraventas de valores.
+		.filter((row) => !/^f[oó]rex/i.test(pick(row, COLUMN.category)) && isDate(pick(row, COLUMN.dateTime)))
+		.map((row) => ({
+			date: pick(row, COLUMN.dateTime).slice(0, 10),
+			description: pick(row, COLUMN.symbol),
+			currency: pick(row, COLUMN.currency),
+			commission: 0 - (optionalNumber(pick(row, COLUMN.commission)) ?? 0),
+			realized: optionalNumber(pick(row, COLUMN.realized)) ?? 0
+		}));
+
+	// Los conceptos cambian con el idioma y la cuenta: se leen por posición y solo se usan si cuadran.
+	const change = rows(SECTION.navChange).map((row) => ({
+		label: pick(row, COLUMN.fieldName),
+		value: parseNumber(pick(row, COLUMN.fieldValue), '.')
+	}));
+	const end = change.at(-1)?.value ?? NaN;
+	const sum = change.slice(0, -1).reduce((total, item) => total + item.value, 0);
+	const balances = change.length >= 2 && Math.abs(sum - end) <= 0.01 * change.length + Math.abs(end) * 1e-6;
+
+	// Tabla de una sola celda dentro de la sección: "12.34%"
+	const twr = rows(SECTION.nav)
+		.map((row) => Object.values(row))
+		.find((cells) => cells.length === 1 && /^[+-]?[\d.,]+\s*%$/.test(cells[0]));
+
+	return {
+		cashFlows: [...cashFlows('dividend', SECTION.dividends), ...cashFlows('withholding', SECTION.withholding)],
+		trades,
+		baseCurrency,
+		navChange: balances ? change : undefined,
+		timeWeightedReturn: twr && parseNumber(twr[0].replace('%', ''), '.') / 100
+	};
 }
 
 /** Cambios implícitos: tras cada total en divisa viene ese mismo total en la divisa base. */
@@ -145,6 +216,7 @@ export const ibActivity: BrokerParser = {
 					kind,
 					quantity,
 					value: parseNumber(pick(row, COLUMN.value), '.'),
+					cost: optionalNumber(pick(row, COLUMN.cost)),
 					currency: pick(row, COLUMN.currency)
 				});
 			}
@@ -161,6 +233,7 @@ export const ibActivity: BrokerParser = {
 			custodyCountry: ENTITY_COUNTRY.find(([re]) => re.test(entity))?.[1],
 			positions,
 			unitsPerEur: readRates(rows(SECTION.positions, 'Total'), base),
+			activity: readActivity((names) => rows(names), base),
 			notices: [
 				...skippedNotice('No se incluyen derivados ni otros activos no admitidos', unsupported),
 				...skippedNotice('No se incluyen posiciones cortas', shorts)

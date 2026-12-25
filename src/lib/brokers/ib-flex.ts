@@ -68,6 +68,7 @@ export const ibFlex: BrokerParser = {
 					kind,
 					quantity,
 					value: parseNumber(row.PositionValue, '.'),
+					cost: row.CostBasisMoney ? parseNumber(row.CostBasisMoney, '.') : undefined,
 					currency: row.CurrencyPrimary,
 					acquisitionDate: hasLots ? parseDate(row.OpenDateTime) : undefined
 				});

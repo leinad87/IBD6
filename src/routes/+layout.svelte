@@ -1,9 +1,18 @@
 <script lang="ts">
 	import './layout.css';
 	import { onMount } from 'svelte';
+	import { page } from '$app/state';
 	import type { LayoutProps } from './$types';
 
 	let { children }: LayoutProps = $props();
+
+	const TABS = [
+		{ href: '/', name: 'Modelo 720' },
+		{ href: '/analisis', name: 'Análisis' },
+		{ href: '/ayuda', name: 'Ayuda' }
+	];
+
+	const current = $derived(page.url.pathname.replace(/(.)\/$/, '$1'));
 
 	const ANALYTICS_ID = 'G-VJWVXQFV3L';
 
@@ -27,12 +36,20 @@
 </script>
 
 <header class="border-b border-stone-200 bg-white">
-	<div class="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
-		<a href="/" class="font-semibold">IBD6 <span class="font-normal text-stone-600">· Modelo 720</span></a>
-		<nav class="flex gap-5 text-sm">
-			<a href="/ayuda" class="hover:underline">Ayuda</a>
-			<a href="https://github.com/leinad87/IBD6" class="hover:underline">GitHub</a>
+	<div class="mx-auto flex max-w-7xl items-center gap-5 px-4 sm:gap-8 sm:px-6">
+		<a href="/" class="font-semibold">IBD6</a>
+		<nav class="flex flex-1 gap-4 text-sm sm:gap-6" aria-label="Principal">
+			{#each TABS as { href, name } (href)}
+				<a
+					{href}
+					aria-current={href === current ? 'page' : undefined}
+					class={['-mb-px border-b-2 py-3', href === current ? 'border-accent font-medium' : 'border-transparent text-stone-600 hover:text-stone-900']}
+				>
+					{name}
+				</a>
+			{/each}
 		</nav>
+		<a href="https://github.com/leinad87/IBD6" class="text-sm text-stone-600 hover:underline">GitHub</a>
 	</div>
 </header>
 

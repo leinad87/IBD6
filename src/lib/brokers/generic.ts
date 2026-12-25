@@ -10,7 +10,7 @@ import type { BrokerParser } from './types.ts';
  */
 export const GENERIC_COLUMNS = [
 	'isin', 'nombre', 'tipo', 'titulos', 'valor', 'divisa', 'cambio_eur',
-	'fecha_adquisicion', 'origen', 'fecha_extincion', 'pais_emisor'
+	'fecha_adquisicion', 'origen', 'fecha_extincion', 'pais_emisor', 'coste'
 ] as const;
 
 const REQUIRED = ['isin', 'nombre', 'tipo', 'titulos', 'valor', 'divisa'];
@@ -55,6 +55,7 @@ export const generic: BrokerParser = {
 				kind,
 				quantity: parseNumber(row.titulos, ','),
 				value: parseNumber(row.valor, ','),
+				cost: row.coste ? parseNumber(row.coste, ',') : undefined,
 				currency,
 				acquisitionDate: parseDate(row.fecha_adquisicion),
 				origin: origin as Origin | undefined,
@@ -72,14 +73,14 @@ export function toGenericCsv(positions: readonly Position[], unitsPerEur: Record
 	const data = positions.map((p) => [
 		p.isin, p.description, KIND_NAMES[p.kind], number(p.quantity), number(p.value), p.currency,
 		p.currency === 'EUR' ? '1' : number(unitsPerEur[p.currency]),
-		p.acquisitionDate ?? '', p.origin ?? '', p.extinctionDate ?? '', p.issuerCountry ?? ''
+		p.acquisitionDate ?? '', p.origin ?? '', p.extinctionDate ?? '', p.issuerCountry ?? '', number(p.cost)
 	]);
 	return '\uFEFF' + Papa.unparse({ fields: [...GENERIC_COLUMNS], data }, { delimiter: ';' });
 }
 
 export const GENERIC_TEMPLATE = toGenericCsv(
 	[
-		{ isin: 'US0378331005', description: 'APPLE INC', kind: 'stock', quantity: 10, value: 2500.5, currency: 'USD', acquisitionDate: '2024-03-15' },
+		{ isin: 'US0378331005', description: 'APPLE INC', kind: 'stock', quantity: 10, value: 2500.5, cost: 1800, currency: 'USD', acquisitionDate: '2024-03-15' },
 		{ isin: 'IE00B3XXRP09', description: 'VANGUARD S&P 500 UCITS ETF', kind: 'fund', quantity: 25, value: 2400, currency: 'EUR', acquisitionDate: '2023-06-01' }
 	],
 	{ USD: 1.1 }

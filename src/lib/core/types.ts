@@ -25,6 +25,8 @@ export interface Position {
 	quantity: number;
 	/** Valor total de la posición en `currency`. */
 	value: number;
+	/** Lo que costó la posición, en `currency`. Solo para el análisis; el 720 no lo usa. */
+	cost?: number;
 	/** Código tal como lo da el broker (EUR, USD, GBX...). Debe tener cambio en `unitsPerEur`. */
 	currency: string;
 	/** AAAA-MM-DD */
@@ -35,6 +37,41 @@ export interface Position {
 	extinctionDate?: string;
 	/** País del emisor. Solo hace falta si no se deduce del ISIN (sin ISIN, o ISIN tipo XS). */
 	issuerCountry?: string;
+}
+
+/** Dividendo cobrado (importe positivo) o retención practicada (negativo). */
+export interface CashFlow {
+	type: 'dividend' | 'withholding';
+	/** AAAA-MM-DD */
+	date: string;
+	/** Vacío si el extracto no lo trae. */
+	isin: string;
+	description: string;
+	amount: number;
+	currency: string;
+}
+
+export interface Trade {
+	/** AAAA-MM-DD */
+	date: string;
+	description: string;
+	currency: string;
+	/** Coste de la operación, en positivo. */
+	commission: number;
+	/** Ganancia o pérdida realizada, según el broker. */
+	realized: number;
+}
+
+/** Movimientos del periodo. Solo para el análisis; el 720 no los usa. */
+export interface Activity {
+	cashFlows: CashFlow[];
+	trades: Trade[];
+	/** Divisa de `navChange`. */
+	baseCurrency: string;
+	/** De valor inicial (primero) a valor final (último), con los nombres del broker. */
+	navChange?: { label: string; value: number }[];
+	/** Rentabilidad ponderada por tiempo que calcula el broker: 0.05 = 5 %. */
+	timeWeightedReturn?: number;
 }
 
 export interface BrokerStatement {
@@ -49,6 +86,8 @@ export interface BrokerStatement {
 	positions: Position[];
 	/** Unidades de divisa por 1 EUR, igual que publica el BCE (USD: 1.17 → 1 € = 1,17 $). */
 	unitsPerEur: Record<string, number>;
+	/** Sin definir si el formato no trae movimientos. */
+	activity?: Activity;
 	/** Avisos para el usuario: líneas omitidas, supuestos hechos al leer... */
 	notices: string[];
 }

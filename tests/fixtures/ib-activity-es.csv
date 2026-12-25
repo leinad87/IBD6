@@ -21,3 +21,32 @@ Información de instrumento financiero,Data,Acciones,SAP,SAP SE,14204,DE00071646
 Información de instrumento financiero,Data,Acciones,VUSA,VANGUARD S&P 500 UCITS ETF,1,IE00B3XXRP09,VUSA,AEB,1,ETF,
 Información de instrumento financiero,Data,Acciones,"BRK B, BRKB",BERKSHIRE HATHAWAY INC-CL B,2,US0846707026,BRK B,NYSE,1,COMMON,
 Información de instrumento financiero,Data,Acciones,TSLA,TESLA INC,3,US88160R1014,TSLA,NASDAQ,1,COMMON,
+Valor liquidativo,Header,Clase de activo,Total anterior,Largo,Corto,Total actual,Cambio
+Valor liquidativo,Data,Efectivo ,1000,1500,0,1500,500
+Valor liquidativo,Data,Total,80000,99790,0,99790,19790
+Valor liquidativo,Header,Tasa de rentabilidad ponderada en el tiempo
+Valor liquidativo,Data,18.45%
+Cambio en NAV,Header,Nombre del campo,Valor del campo
+Cambio en NAV,Data,Valor inicial,80000
+Cambio en NAV,Data,Valoración al mercado,13500.55
+Cambio en NAV,Data,Depósitos y retiradas,5000
+Cambio en NAV,Data,Dividendos,1300
+Cambio en NAV,Data,Retención de impuestos,-6
+Cambio en NAV,Data,Comisiones,-4.55
+Cambio en NAV,Data,Valor final,99790
+Operaciones,Header,DataDiscriminator,Categoría de activo,Divisa,Símbolo,Fecha/Hora,Cantidad,Precio trans.,Precio de cier.,Productos,Tarifa/com.,Básico,PyG realizadas,MTM P/G,Código
+Operaciones,Data,Order,Acciones,EUR,SAP,"2025-02-03, 10:15:00",20,120,121,-2400,-3,2403,0,20,O
+Operaciones,Data,Order,Acciones,USD,MSFT,"2025-06-20, 16:20:00",-10,450,451,4500,-1.25,-3000,1498.75,-10,C
+Operaciones,SubTotal,,Acciones,USD,MSFT,,-10,,,4500,-1.25,-3000,1498.75,-10,
+Operaciones,Header,DataDiscriminator,Categoría de activo,Divisa,Símbolo,Fecha/Hora,Cantidad,Precio trans.,,Productos,Com. en EUR,,,MTM en EUR,Código
+Operaciones,Data,Order,Fórex,USD,EUR.USD,"2025-06-21, 09:00:00",-1000,1.15,,1150,-2,,,0.5,
+Dividendos,Header,Divisa,Fecha,Descripción,Cantidad
+Dividendos,Data,EUR,2025-03-26,VUSA(IE00B3XXRP09) Dividendo en efectivo EUR 0.30 per Share,300
+Dividendos,Data,EUR,2025-06-25,VUSA(IE00B3XXRP09) Dividendo en efectivo EUR 0.96 per Share,960
+Dividendos,Data,Total,,,1260
+Dividendos,Data,USD,2025-06-12,MSFT(US5949181045) Dividendo en efectivo USD 5 per Share,50
+Dividendos,Data,Total,,,50
+Dividendos,Data,Total en EUR,,,40
+Retención de impuestos,Header,Divisa,Fecha,Descripción,Cantidad,Código
+Retención de impuestos,Data,USD,2025-06-12,MSFT(US5949181045) Dividendo en efectivo USD 5 per Share - US Impuesto,-7.5,
+Retención de impuestos,Data,Total,,,-7.5,

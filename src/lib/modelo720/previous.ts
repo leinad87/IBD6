@@ -135,7 +135,7 @@ export function parsePrevious(text: string): PreviousDeclaration {
 const nameKey = (p: Position) => normalizeText(p.description).slice(0, 41).trim();
 
 /** Mismo valor: por ISIN si ambos lo tienen y, si no, por nombre. */
-function isSameSecurity(a: Position, b: Position): boolean {
+export function isSameSecurity(a: Position, b: Position): boolean {
 	if (a.isin && b.isin) return a.isin === b.isin;
 	return nameKey(a) !== '' && nameKey(a) === nameKey(b);
 }

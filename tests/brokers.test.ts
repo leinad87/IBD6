@@ -38,9 +38,9 @@ describe('Interactive Brokers, extracto de actividad', () => {
 
 	it('cruza posiciones con ISIN y tipo, sin duplicar los lotes', () => {
 		expect(statement.positions).toEqual([
-			{ isin: 'DE0007164600', description: 'SAP SE', kind: 'stock', quantity: 20, value: 4010, currency: 'EUR' },
-			{ isin: 'IE00B3XXRP09', description: 'VANGUARD S&P 500 UCITS ETF', kind: 'fund', quantity: 1000, value: 90250, currency: 'EUR' },
-			{ isin: 'US0846707026', description: 'BERKSHIRE HATHAWAY INC-CL B', kind: 'stock', quantity: 10.5, value: 5250, currency: 'USD' }
+			{ isin: 'DE0007164600', description: 'SAP SE', kind: 'stock', quantity: 20, value: 4010, cost: 2400, currency: 'EUR' },
+			{ isin: 'IE00B3XXRP09', description: 'VANGUARD S&P 500 UCITS ETF', kind: 'fund', quantity: 1000, value: 90250, cost: 60000, currency: 'EUR' },
+			{ isin: 'US0846707026', description: 'BERKSHIRE HATHAWAY INC-CL B', kind: 'stock', quantity: 10.5, value: 5250, cost: 3150, currency: 'USD' }
 		]);
 	});
 
@@ -53,7 +53,43 @@ describe('Interactive Brokers, extracto de actividad', () => {
 	});
 
 	it('da lo mismo en inglés', () => {
-		expect(parseStatement(fixture('ib-activity-en.csv'))).toEqual(statement);
+		const english = parseStatement(fixture('ib-activity-en.csv'));
+		// Los conceptos del cambio de patrimonio se muestran tal como los escribe IB.
+		const values = (s: typeof statement) => ({
+			...s,
+			activity: { ...s.activity!, navChange: s.activity!.navChange?.map((step) => step.value) }
+		});
+		expect(values(english)).toEqual(values(statement));
+	});
+
+	it('lee dividendos y retenciones, sin las líneas de total', () => {
+		expect(statement.activity!.cashFlows.map((f) => [f.type, f.date, f.description, f.isin, f.amount, f.currency])).toEqual([
+			['dividend', '2025-03-26', 'VUSA', 'IE00B3XXRP09', 300, 'EUR'],
+			['dividend', '2025-06-25', 'VUSA', 'IE00B3XXRP09', 960, 'EUR'],
+			['dividend', '2025-06-12', 'MSFT', 'US5949181045', 50, 'USD'],
+			['withholding', '2025-06-12', 'MSFT', 'US5949181045', -7.5, 'USD']
+		]);
+	});
+
+	it('lee las compraventas, sin subtotales ni cambios de divisa', () => {
+		expect(statement.activity!.trades).toEqual([
+			{ date: '2025-02-03', description: 'SAP', currency: 'EUR', commission: 3, realized: 0 },
+			{ date: '2025-06-20', description: 'MSFT', currency: 'USD', commission: 1.25, realized: 1498.75 }
+		]);
+	});
+
+	it('lee la rentabilidad y el cambio de patrimonio, solo si cuadra', () => {
+		expect(statement.activity!.timeWeightedReturn).toBeCloseTo(0.1845, 10);
+		expect(statement.activity!.navChange).toHaveLength(7);
+		const wrong = fixture('ib-activity-es.csv').replace('Comisiones,-4.55', 'Comisiones,-999');
+		expect(parseStatement(wrong).activity!.navChange).toBeUndefined();
+	});
+
+	it('un extracto solo con posiciones sigue siendo válido', () => {
+		const text = fixture('ib-activity-es.csv').split('\nValor liquidativo,')[0].replaceAll('Base de coste', 'Otra');
+		const { positions, activity } = parseStatement(text);
+		expect(positions[0].cost).toBeUndefined();
+		expect(activity).toEqual({ cashFlows: [], trades: [], baseCurrency: 'EUR' });
 	});
 
 	it('no inventa cambios si la divisa base no es el euro', () => {

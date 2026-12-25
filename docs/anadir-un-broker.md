@@ -52,5 +52,6 @@ Guarda un extracto con datos **inventados** en `tests/fixtures/` y añade un cas
 - `value` es el total de la posición en su divisa, no el precio.
 - `unitsPerEur` son unidades por euro. Si el extracto no trae el cambio, déjalo vacío y lo pedirá la interfaz.
 - Si el broker da fechas de compra, crea una posición por fecha con `acquisitionDate`.
+- Opcional, para la pestaña de análisis: `cost` en cada posición (coste total, en su divisa) y `activity` con dividendos, retenciones y compraventas. Si el formato no los trae, no pongas ceros: déjalos sin definir.
 - Lo que dejes fuera (derivados, cortos, efectivo) dilo en `notices`. Nunca lo descartes en silencio.
 - Lanza un `Error` con un mensaje claro si faltan columnas: se muestra tal cual.

@@ -94,8 +94,9 @@ export function splitPosition(position: Position, quantity: number): [Position, 
 	}
 	const cents = (n: number) => Math.round(n * 100) / 100;
 	const value = cents((position.value * quantity) / position.quantity);
+	const cost = position.cost === undefined ? undefined : cents((position.cost * quantity) / position.quantity);
 	return [
-		{ ...position, quantity: Number((position.quantity - quantity).toFixed(8)), value: cents(position.value - value) },
-		{ ...position, quantity, value, acquisitionDate: undefined }
+		{ ...position, quantity: Number((position.quantity - quantity).toFixed(8)), value: cents(position.value - value), cost: cost === undefined ? undefined : cents(position.cost! - cost) },
+		{ ...position, quantity, value, cost, acquisitionDate: undefined }
 	];
 }

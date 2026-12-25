@@ -3,6 +3,8 @@
 @theme {
 	--color-accent: #14603f;
 	--color-accent-strong: #0d4a30;
+	/* Pérdidas en los gráficos. Con el verde, distinguible también con daltonismo. */
+	--color-negative: #c2571a;
 }
 
 @layer base {

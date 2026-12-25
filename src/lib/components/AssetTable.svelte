@@ -1,8 +1,9 @@
 <script lang="ts">
-	import type { Position } from '#lib/core/types.ts';
+	import type { Origin, Position } from '#lib/core/types.ts';
 	import { splitPosition, type DeclaredAsset } from '#lib/modelo720/declaration.ts';
 	import type { Issue } from '#lib/modelo720/validate.ts';
 	import CountrySelect from './CountrySelect.svelte';
+	import InfoTip from './InfoTip.svelte';
 	import { formatEur, formatNumber } from './format.ts';
 
 	interface Props {
@@ -11,8 +12,10 @@
 		/** Las posiciones que no estén aquí no se muestran. */
 		assets: DeclaredAsset[];
 		issues: Issue[];
+		/** Hay un 720 anterior con el que deducir el origen. */
+		hasPrevious: boolean;
 	}
-	let { lists, assets, issues }: Props = $props();
+	let { lists, assets, issues, hasPrevious }: Props = $props();
 
 	let openId = $state<string>();
 	let splitQuantity = $state<number | null>(null);
@@ -29,6 +32,18 @@
 			})
 		)
 	);
+
+	/** Los extinguidos no se cambian en bloque: cada uno necesita su fecha y su valor. */
+	const bulkRows = $derived(rows.filter((r) => r.asset.origin !== 'C'));
+	const bulkOrigin = $derived.by(() => {
+		if (hasPrevious && bulkRows.every((r) => !r.position.origin)) return 'auto';
+		const origins = new Set(bulkRows.map((r) => r.asset.origin));
+		return origins.size === 1 ? [...origins][0]! : 'mixed';
+	});
+
+	function setAllOrigins(value: string) {
+		for (const { position } of bulkRows) position.origin = value === 'auto' ? undefined : (value as Origin);
+	}
 
 	function toggle(id: string) {
 		openId = openId === id ? undefined : id;
@@ -52,6 +67,19 @@
 	}
 </script>
 
+{#if bulkRows.length > 1}
+	<div class="mb-3 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm">
+		<label for="bulk-origin" class="text-stone-700">Origen de todos los valores</label>
+		<select id="bulk-origin" class="input-sm" bind:value={() => bulkOrigin, setAllOrigins}>
+			{#if bulkOrigin === 'mixed'}<option value="mixed" disabled>Varios</option>{/if}
+			{#if hasPrevious}<option value="auto">Según el 720 anterior</option>{/if}
+			<option value="A">Nuevo</option>
+			<option value="M">Ya declarado</option>
+		</select>
+		{#if rows.length > bulkRows.length}<span class="text-stone-600">No cambia los extinguidos.</span>{/if}
+	</div>
+{/if}
+
 <div class="relative overflow-x-auto rounded-lg border border-stone-200 bg-white">
 	<table class="w-full min-w-[820px] text-sm">
 		<thead class="border-b border-stone-200 text-left text-stone-600">
@@ -60,7 +88,17 @@
 				<th class="px-2 py-2.5 font-medium">Tipo</th>
 				<th class="px-2 py-2.5 text-right font-medium">Títulos</th>
 				<th class="px-2 py-2.5 text-right font-medium">Valor en euros</th>
-				<th class="px-2 py-2.5 font-medium">Adquisición</th>
+				<th class="px-2 py-2.5 font-medium whitespace-nowrap">
+					Adquisición
+					<InfoTip label="Qué pasa si no pongo la fecha de adquisición">
+						<p>Es la fecha en que compraste el valor.</p>
+						<p>
+							Si la dejas vacía, puedes descargar el fichero igualmente, pero el campo va a ceros. La norma del 720 pide esta
+							fecha, así que conviene ponerla.
+						</p>
+						<p>Si compraste en varias fechas, separa cada compra desde Editar.</p>
+					</InfoTip>
+				</th>
 				<th class="px-2 py-2.5 font-medium">Origen</th>
 				<th class="px-4 py-2.5"><span class="sr-only">Acciones</span></th>
 			</tr>

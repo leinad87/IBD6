@@ -17,6 +17,8 @@ Funciona entero en el navegador. Los extractos no se envían a ningún servidor.
 
 Si cargas además el `.720` del año anterior, marca lo ya declarado, encuentra lo extinguido y comprueba si has subido más de 20.000 €.
 
+La pestaña **Análisis** muestra la distribución de la cartera, las plusvalías latentes, los dividendos y las comisiones, según lo que traiga cada extracto. Los datos se conservan al cambiar de pestaña y se pierden al recargar la página.
+
 Solo se generan valores y fondos (claves V e I). El efectivo, los seguros y los inmuebles quedan fuera.
 
 ## Desarrollo
@@ -43,6 +45,8 @@ extracto CSV → brokers/ → BrokerStatement → modelo720/ → fichero .720
 | `src/lib/core` | Formato intermedio (`types.ts`), números, ISIN y NIF |
 | `src/lib/brokers` | Un lector por formato. No saben nada del 720 |
 | `src/lib/modelo720` | Diseño de registro, validación y generación. No sabe nada de brokers |
+| `src/lib/analysis` | Indicadores de la cartera. No sabe nada de la interfaz |
+| `src/lib/state` | Lo cargado por el usuario, compartido entre páginas |
 | `src/lib/components`, `src/routes` | Interfaz |
 | `tests` | Tests y extractos de ejemplo inventados |
 

@@ -178,6 +178,11 @@ describe('splitPosition', () => {
 		expect(part.acquisitionDate).toBeUndefined();
 	});
 
+	it('reparte también el coste, si lo hay', () => {
+		const parts = splitPosition(asset({ quantity: 3, value: 100, cost: 50 }), 1);
+		expect(parts.map((p) => p.cost)).toEqual([33.33, 16.67]);
+	});
+
 	it('no permite separar todo ni nada', () => {
 		expect(() => splitPosition(asset({ quantity: 3 }), 3)).toThrow();
 		expect(() => splitPosition(asset({ quantity: 3 }), 0)).toThrow();

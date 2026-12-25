@@ -31,7 +31,7 @@
 	ondrop={drop}
 >
 	<span class="block font-medium">Arrastra aquí los extractos o <span class="link">elige los ficheros</span></span>
-	<span class="mt-1 block text-sm text-stone-600">Puedes combinar varios brokers. El formato se reconoce solo.</span>
+	<span class="mt-1 block text-sm text-stone-600">Puedes combinar varios brokers y añadir el .720 del año pasado. El formato se reconoce solo.</span>
 	<input type="file" accept=".csv,.720,text/csv" multiple class="sr-only" onchange={choose} />
 </label>
 

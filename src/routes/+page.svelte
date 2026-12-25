@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { brokerName, decodeFile, parseStatement } from '#lib/brokers/index.ts';
+	import { brokerName } from '#lib/brokers/index.ts';
 	import { toGenericCsv } from '#lib/brokers/generic.ts';
 	import AssetTable from '#lib/components/AssetTable.svelte';
 	import CountrySelect from '#lib/components/CountrySelect.svelte';
@@ -7,38 +7,16 @@
 	import FileDrop from '#lib/components/FileDrop.svelte';
 	import { download, formatEur } from '#lib/components/format.ts';
 	import { build720File } from '#lib/modelo720/build.ts';
-	import { assemble, PREVIOUS_ID, type Declarant, type Rates, type Source } from '#lib/modelo720/declaration.ts';
-	import { compare, is720File, parsePrevious, validatePrevious, type PreviousDeclaration } from '#lib/modelo720/previous.ts';
+	import { PREVIOUS_ID } from '#lib/modelo720/declaration.ts';
+	import { compare, validatePrevious } from '#lib/modelo720/previous.ts';
+	import { session } from '#lib/state/session.svelte.ts';
 	import { DECLARATION_THRESHOLD, totalEur, validate, type Issue } from '#lib/modelo720/validate.ts';
 
-	interface LoadedFile extends Source {
-		filename: string;
-		text: string;
-	}
-
-	let declarant = $state<Declarant>({
-		year: new Date().getFullYear() - 1,
-		nif: '',
-		name: '',
-		phone: '',
-		submission: 'normal',
-		previousId: '',
-		condition: 1,
-		conditionDetail: '',
-		participation: 100
-	});
-	let sources = $state<LoadedFile[]>([]);
-	let rates = $state<Rates>({});
-	let loadErrors = $state<string[]>([]);
-	let previous = $state<PreviousDeclaration & { filename: string }>();
-	let onlyExtinguished = $state(false);
-
-	/** Todo lo que se muestra en la tabla. */
-	const full = $derived(assemble(declarant, sources, rates, previous));
+	const { declarant, sources, rates, previous, full } = $derived(session);
 	const comparison = $derived(previous && compare(previous, full.assets));
 	/** Lo que va al fichero. */
 	const declaration = $derived(
-		onlyExtinguished && comparison?.duty === 'extinguished'
+		session.onlyExtinguished && comparison?.duty === 'extinguished'
 			? { ...full, assets: full.assets.filter((a) => a.origin === 'C') }
 			: full
 	);
@@ -71,59 +49,6 @@
 		}));
 	}
 
-	async function load(files: File[]) {
-		loadErrors = [];
-		for (const file of files) {
-			try {
-				const text = decodeFile(await file.arrayBuffer());
-				if (is720File(text)) {
-					loadPrevious(file.name, text);
-					continue;
-				}
-				if (sources.some((s) => s.text === text)) throw new Error('Este extracto ya está cargado.');
-				const statement = parseStatement(text);
-
-				for (const [currency, rate] of Object.entries(statement.unitsPerEur)) {
-					const current = rates[currency];
-					if (!current) rates[currency] = Number(rate.toPrecision(6));
-					else if (Math.abs(current / rate - 1) > 0.01) {
-						statement.notices.push(
-							`Este extracto usa otro cambio de ${currency} (${rate.toPrecision(5)}). Se mantiene ${current}.`
-						);
-					}
-				}
-				if (!sources.length && statement.asOf?.endsWith('-12-31')) declarant.year = Number(statement.asOf.slice(0, 4));
-				if (!declarant.name && statement.holder) declarant.name = statement.holder;
-
-				sources.push({
-					id: crypto.randomUUID(),
-					filename: file.name,
-					text,
-					statement,
-					custodyCountry: statement.custodyCountry ?? ''
-				});
-			} catch (e) {
-				loadErrors.push(`${file.name}: ${(e as Error).message}`);
-			}
-		}
-	}
-
-	function loadPrevious(filename: string, text: string) {
-		const loaded = parsePrevious(text);
-		previous = { ...loaded, filename };
-		declarant.nif ||= loaded.nif;
-		// El nombre del 720 ya va con los apellidos delante; el del extracto, normalmente no.
-		if (!declarant.name || sources.some((s) => s.statement.holder === declarant.name)) declarant.name = loaded.name;
-		// La versión antigua de esta web ponía siempre 666666666.
-		if (!declarant.phone && /^[1-9]\d{8}$/.test(loaded.phone) && loaded.phone !== '666666666') declarant.phone = loaded.phone;
-	}
-
-	function removeSource(id: string) {
-		sources = sources.filter((s) => s.id !== id);
-		const used = new Set(sources.flatMap((s) => s.statement.positions.map((p) => p.currency)));
-		for (const currency of Object.keys(rates)) if (!used.has(currency)) delete rates[currency];
-	}
-
 	function download720() {
 		download(`modelo-720-${declarant.year}.720`, build720File(declaration), 'application/octet-stream');
 	}
@@ -154,9 +79,9 @@
 	<div class="min-w-0 space-y-10">
 		<section aria-labelledby="h-files">
 			<h2 id="h-files" class="mb-3 text-lg font-semibold">Extractos</h2>
-			<FileDrop onfiles={load} />
+			<FileDrop onfiles={session.load} />
 
-			{#each loadErrors as message (message)}
+			{#each session.loadErrors as message (message)}
 				<p role="alert" class="mt-3 rounded-md border border-red-200 bg-red-50 px-4 py-2 text-sm text-red-800">{message}</p>
 			{/each}
 
@@ -169,7 +94,7 @@
 								{source.filename} · {source.statement.positions.length} valores
 							</p>
 						</div>
-						<button type="button" class="link text-sm" onclick={() => removeSource(source.id)}>Quitar</button>
+						<button type="button" class="link text-sm" onclick={() => session.removeSource(source.id)}>Quitar</button>
 					</div>
 					<div class="mt-3 max-w-sm">
 						<label class="label" for="custody-{source.id}">País donde están depositados los valores</label>
@@ -193,7 +118,7 @@
 		</section>
 
 		<section aria-labelledby="h-previous">
-			<h2 id="h-previous" class="mb-1 text-lg font-semibold">720 anterior</h2>
+			<h2 id="h-previous" class="mb-1 text-lg font-semibold">720 del año pasado <span class="font-normal text-stone-600">(opcional)</span></h2>
 			{#if previous}
 				<div class="card mt-3">
 					<div class="flex flex-wrap items-start justify-between gap-3">
@@ -201,7 +126,7 @@
 							<p class="font-medium">Ejercicio {previous.year}: {formatEur(previous.total)} en valores y fondos</p>
 							<p class="text-sm break-all text-stone-600">{previous.filename}</p>
 						</div>
-						<button type="button" class="link text-sm" onclick={() => (previous = undefined)}>Quitar</button>
+						<button type="button" class="link text-sm" onclick={() => (session.previous = undefined)}>Quitar</button>
 					</div>
 					<ul class="mt-3 list-disc space-y-1 pl-5 text-sm text-stone-600">
 						{#if comparison?.extinguished}
@@ -216,16 +141,16 @@
 				</div>
 			{:else}
 				<p class="max-w-2xl text-sm text-stone-600">
-					Si ya presentaste el 720, carga el último fichero .720. Sirve para marcar lo ya declarado, encontrar lo que has
-					vendido y saber si tienes que volver a presentarlo.
+					Si ya presentaste el modelo, sube el último fichero .720. Se marcará solo el origen de cada valor, verás lo que has
+					vendido y sabrás si tienes que volver a presentarlo.
 				</p>
 				<label class="btn mt-3 cursor-pointer focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-accent relative">
-					Cargar 720 anterior
+					Subir fichero .720
 					<input
 						type="file"
 						class="sr-only"
 						onchange={(e) => {
-							load([...(e.currentTarget.files ?? [])]);
+							session.load([...(e.currentTarget.files ?? [])]);
 							e.currentTarget.value = '';
 						}}
 					/>
@@ -244,7 +169,7 @@
 						{#each currencies as currency (currency)}
 							<div class="w-36">
 								<label class="label" for="rate-{currency}">1 EUR en {currency}</label>
-								<input id="rate-{currency}" class="input tabular-nums" type="number" min="0" step="any" bind:value={rates[currency]} />
+								<input id="rate-{currency}" class="input tabular-nums" type="number" min="0" step="any" bind:value={session.rates[currency]} />
 							</div>
 						{/each}
 					</div>
@@ -254,15 +179,24 @@
 			<section aria-labelledby="h-assets">
 				<div class="mb-3 flex flex-wrap items-center justify-between gap-3">
 					<h2 id="h-assets" class="text-lg font-semibold">Valores</h2>
-					<button type="button" class="link text-sm" onclick={exportCsv}>Exportar a CSV</button>
+					<div class="flex gap-5">
+						<a class="link text-sm" href="/analisis">Ver análisis</a>
+						<button type="button" class="link text-sm" onclick={exportCsv}>Exportar a CSV</button>
+					</div>
 				</div>
-				<AssetTable {lists} {issues} assets={full.assets} />
+				{#if !previous}
+					<p class="mb-3 text-sm text-stone-600">
+						¿Ya declaraste estos valores? <a class="link" href="#h-previous">Sube el .720 del año pasado</a> y el origen se
+						rellena solo.
+					</p>
+				{/if}
+				<AssetTable {lists} {issues} assets={full.assets} hasPrevious={!!previous} />
 			</section>
 		{/if}
 
 		<section aria-labelledby="h-declarant">
 			<h2 id="h-declarant" class="mb-3 text-lg font-semibold">Declarante</h2>
-			<div class="card"><DeclarantForm bind:declarant /></div>
+			<div class="card"><DeclarantForm bind:declarant={session.declarant} /></div>
 		</section>
 	</div>
 
@@ -290,7 +224,7 @@
 					</p>
 					{#if comparison.duty === 'extinguished'}
 						<label class="mt-2 flex items-start gap-2">
-							<input type="checkbox" class="mt-0.5 size-4 accent-accent" bind:checked={onlyExtinguished} />
+							<input type="checkbox" class="mt-0.5 size-4 accent-accent" bind:checked={session.onlyExtinguished} />
 							Incluir en el fichero solo lo extinguido
 						</label>
 					{/if}

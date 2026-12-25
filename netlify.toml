@@ -1,6 +1,12 @@
-# The following redirect is intended for use with SPA that handle
-# routing internally.
+[build]
+  command = "npm test && npm run build"
+  publish = "build"
+
+[build.environment]
+  NODE_VERSION = "24"
+
+# Rutas de la versión anterior
 [[redirects]]
-  from = "/*"
-  to = "/index.html"
-  status = 200
+  from = "/modelo/*"
+  to = "/"
+  status = 301

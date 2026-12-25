@@ -1,0 +1,52 @@
+Statement,Header,Field Name,Field Value
+Statement,Data,BrokerName,Interactive Brokers Ireland Limited
+Statement,Data,Title,Activity Statement
+Statement,Data,Period,"January 1, 2025 - December 31, 2025"
+Account Information,Header,Field Name,Field Value
+Account Information,Data,Name,Lucía Muñoz Peña
+Account Information,Data,Base Currency,EUR
+Open Positions,Header,DataDiscriminator,Asset Category,Currency,Symbol,Quantity,Mult.,Cost Price,Cost Basis,Close Price,Value,Unrealized P/L,Code
+Open Positions,Data,Summary,Stocks,EUR,SAP,20,1,120,2400,200.5,4010,1610,
+Open Positions,Data,Summary,Stocks,EUR,VUSA,"1,000",1,60,60000,90.25,90250,30250,
+Open Positions,Total,,Stocks,EUR,,,,,62400,,94260,31860,
+Open Positions,Data,Summary,Stocks,USD,BRK B,10.5,1,300,3150,500,5250,2100,
+Open Positions,Data,Lot,Stocks,USD,BRK B,10.5,1,300,3150,500,5250,2100,
+Open Positions,Data,Summary,Stocks,USD,TSLA,-5,1,200,-1000,400,-2000,-1000,
+Open Positions,Total,,Stocks,USD,,,,,2150,,3250,1100,
+Open Positions,Total,,Stocks,EUR,,,,,1720,,2600,880,
+Open Positions,Header,DataDiscriminator,Asset Category,Currency,Symbol,Quantity,Mult.,Cost Price,Cost Basis,Close Price,Value,Unrealized P/L,Code
+Open Positions,Data,Summary,Equity and Index Options,USD,AAPL 16JAN26 200 C,1,100,5,500,7,700,200,
+Financial Instrument Information,Header,Asset Category,Symbol,Description,Conid,Security ID,Underlying,Listing Exch,Multiplier,Type,Code
+Financial Instrument Information,Data,Stocks,SAP,SAP SE,14204,DE0007164600,SAP,IBIS,1,COMMON,
+Financial Instrument Information,Data,Stocks,VUSA,VANGUARD S&P 500 UCITS ETF,1,IE00B3XXRP09,VUSA,AEB,1,ETF,
+Financial Instrument Information,Data,Stocks,"BRK B, BRKB",BERKSHIRE HATHAWAY INC-CL B,2,US0846707026,BRK B,NYSE,1,COMMON,
+Financial Instrument Information,Data,Stocks,TSLA,TESLA INC,3,US88160R1014,TSLA,NASDAQ,1,COMMON,
+Net Asset Value,Header,Asset Class,Prior Total,Current Long,Current Short,Current Total,Change
+Net Asset Value,Data,Cash ,1000,1500,0,1500,500
+Net Asset Value,Data,Total,80000,99790,0,99790,19790
+Net Asset Value,Header,Time Weighted Rate of Return
+Net Asset Value,Data,18.45%
+Change in NAV,Header,Field Name,Field Value
+Change in NAV,Data,Starting Value,80000
+Change in NAV,Data,Mark-to-Market,13500.55
+Change in NAV,Data,Deposits & Withdrawals,5000
+Change in NAV,Data,Dividends,1300
+Change in NAV,Data,Withholding Tax,-6
+Change in NAV,Data,Commissions,-4.55
+Change in NAV,Data,Ending Value,99790
+Trades,Header,DataDiscriminator,Asset Category,Currency,Symbol,Date/Time,Quantity,T. Price,C. Price,Proceeds,Comm/Fee,Basis,Realized P/L,MTM P/L,Code
+Trades,Data,Order,Stocks,EUR,SAP,"2025-02-03, 10:15:00",20,120,121,-2400,-3,2403,0,20,O
+Trades,Data,Order,Stocks,USD,MSFT,"2025-06-20, 16:20:00",-10,450,451,4500,-1.25,-3000,1498.75,-10,C
+Trades,SubTotal,,Stocks,USD,MSFT,,-10,,,4500,-1.25,-3000,1498.75,-10,
+Trades,Header,DataDiscriminator,Asset Category,Currency,Symbol,Date/Time,Quantity,T. Price,,Proceeds,Comm in EUR,,,MTM in EUR,Code
+Trades,Data,Order,Forex,USD,EUR.USD,"2025-06-21, 09:00:00",-1000,1.15,,1150,-2,,,0.5,
+Dividends,Header,Currency,Date,Description,Amount
+Dividends,Data,EUR,2025-03-26,VUSA(IE00B3XXRP09) Cash Dividend EUR 0.30 per Share,300
+Dividends,Data,EUR,2025-06-25,VUSA(IE00B3XXRP09) Cash Dividend EUR 0.96 per Share,960
+Dividends,Data,Total,,,1260
+Dividends,Data,USD,2025-06-12,MSFT(US5949181045) Cash Dividend USD 5 per Share,50
+Dividends,Data,Total,,,50
+Dividends,Data,Total in EUR,,,40
+Withholding Tax,Header,Currency,Date,Description,Amount,Code
+Withholding Tax,Data,USD,2025-06-12,MSFT(US5949181045) Cash Dividend USD 5 per Share - US Tax,-7.5,
+Withholding Tax,Data,Total,,,-7.5,

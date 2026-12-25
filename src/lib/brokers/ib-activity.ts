@@ -186,7 +186,12 @@ export const ibActivity: BrokerParser = {
 		};
 
 		if (!SECTION.positions.some((n) => sections.has(n))) {
-			throw new Error('El extracto no tiene la sección «Posiciones abiertas». Descarga el extracto de actividad completo.');
+			const known = SECTION.account.some((n) => sections.has(n));
+			throw new Error(
+				known
+					? 'El extracto no tiene la sección «Posiciones abiertas» (Open Positions). Descarga el extracto de actividad completo.'
+					: 'El extracto debe estar en español o en inglés. Cambia el idioma al descargarlo de Interactive Brokers.'
+			);
 		}
 
 		const instruments = new Map<string, Row>();

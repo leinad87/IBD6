@@ -16,7 +16,7 @@ Open Positions,Total,,Stocks,USD,,,,,2150,,3250,1100,
 Open Positions,Total,,Stocks,EUR,,,,,1720,,2600,880,
 Open Positions,Header,DataDiscriminator,Asset Category,Currency,Symbol,Quantity,Mult.,Cost Price,Cost Basis,Close Price,Value,Unrealized P/L,Code
 Open Positions,Data,Summary,Equity and Index Options,USD,AAPL 16JAN26 200 C,1,100,5,500,7,700,200,
-Financial Instrument Information,Header,Asset Category,Symbol,Description,Conid,Security ID,Subyacente,Merc. de cotización,Multiplier,Type,Code
+Financial Instrument Information,Header,Asset Category,Symbol,Description,Conid,Security ID,Underlying,Listing Exch,Multiplier,Type,Code
 Financial Instrument Information,Data,Stocks,SAP,SAP SE,14204,DE0007164600,SAP,IBIS,1,COMMON,
 Financial Instrument Information,Data,Stocks,VUSA,VANGUARD S&P 500 UCITS ETF,1,IE00B3XXRP09,VUSA,AEB,1,ETF,
 Financial Instrument Information,Data,Stocks,"BRK B, BRKB",BERKSHIRE HATHAWAY INC-CL B,2,US0846707026,BRK B,NYSE,1,COMMON,

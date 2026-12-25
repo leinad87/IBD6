@@ -62,6 +62,38 @@ describe('Interactive Brokers, extracto de actividad', () => {
 		expect(values(english)).toEqual(values(statement));
 	});
 
+	it('en inglés, lee el formato con la columna «Open» y sin las secciones opcionales', () => {
+		const text = [
+			'Statement,Header,Field Name,Field Value',
+			'Statement,Data,BrokerName,Interactive Brokers Ireland Limited',
+			'Statement,Data,Period,"January 1, 2024 - December 31, 2024"',
+			'Account Information,Header,Field Name,Field Value',
+			'Account Information,Data,Name,Jane Doe',
+			'Account Information,Data,Base Currency,EUR',
+			'Open Positions,Header,DataDiscriminator,Asset Category,Currency,Symbol,Open,Quantity,Mult,Cost Price,Cost Basis,Close Price,Value,Unrealized P/L,Code',
+			'Open Positions,Data,Summary,Stocks,USD,AAPL,-,"1,500",1,100,"150,000",200,"300,000","150,000",',
+			'Open Positions,Data,Lot,Stocks,USD,AAPL,"2023-03-15, 10:00:00","1,500",,100,"150,000",200,"300,000","150,000",',
+			'Open Positions,Total,,Stocks,USD,,,,,,150000,,300000,150000,',
+			'Open Positions,Total,,Stocks,EUR,,,,,,120000,,240000,120000,',
+			'Financial Instrument Information,Header,Asset Category,Symbol,Description,Conid,Security ID,Underlying,Listing Exch,Multiplier,Type,Code',
+			'Financial Instrument Information,Data,Stocks,AAPL,APPLE INC,265598,US0378331005,AAPL,NASDAQ,1,COMMON,'
+		].join('\n');
+		expect(parseStatement(text)).toMatchObject({
+			holder: 'Jane Doe',
+			asOf: '2024-12-31',
+			custodyCountry: 'IE',
+			unitsPerEur: { USD: 1.25 },
+			positions: [{ isin: 'US0378331005', description: 'APPLE INC', kind: 'stock', quantity: 1500, value: 300_000, cost: 150_000, currency: 'USD' }]
+		});
+	});
+
+	it('explica el problema si está en otro idioma o le falta la cartera', () => {
+		const french = 'Statement,Header,Nom,Valeur\nPositions ouvertes,Header,Symbole\nPositions ouvertes,Data,AAPL';
+		expect(() => parseStatement(french)).toThrow(/español o en inglés/);
+		const partial = fixture('ib-activity-en.csv').replaceAll('Open Positions', 'Other');
+		expect(() => parseStatement(partial)).toThrow(/no tiene la sección/);
+	});
+
 	it('lee dividendos y retenciones, sin las líneas de total', () => {
 		expect(statement.activity!.cashFlows.map((f) => [f.type, f.date, f.description, f.isin, f.amount, f.currency])).toEqual([
 			['dividend', '2025-03-26', 'VUSA', 'IE00B3XXRP09', 300, 'EUR'],

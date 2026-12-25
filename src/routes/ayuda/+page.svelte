@@ -25,7 +25,7 @@
 	<h2 id="ib">Extracto de Interactive Brokers</h2>
 	<ol>
 		<li>Entra en Informes y, en la pestaña Extractos, ejecuta la consulta <strong>Actividad</strong>.</li>
-		<li>Elige periodo <strong>Anual</strong>, el año que declaras y formato <strong>CSV</strong>.</li>
+		<li>Elige periodo <strong>Anual</strong>, el año que declaras, formato <strong>CSV</strong> e idioma español o inglés.</li>
 		<li>Espera a que se genere. A la derecha de la pantalla puedes ver el progreso.</li>
 	</ol>
 	<p>
